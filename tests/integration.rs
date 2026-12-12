@@ -580,6 +580,9 @@ async fn postgres_http_keeps_patient_data_atomic_and_authorized() {
     let cache_migration = include_str!("../migrations/0006_history_cache_invalidation.sql");
     client.batch_execute(cache_migration).await.unwrap();
     client.batch_execute(cache_migration).await.unwrap();
+    let agenda_migration = include_str!("../migrations/0007_anamnese_evento_atendimento.sql");
+    client.batch_execute(agenda_migration).await.unwrap();
+    client.batch_execute(agenda_migration).await.unwrap();
     drop(client);
     let _history_listener = database.start_history_cache();
     let (router, admin, ordinary, other_admin, actor, task, references, observed_tokens) =
