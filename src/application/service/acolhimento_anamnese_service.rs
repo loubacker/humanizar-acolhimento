@@ -123,6 +123,25 @@ impl AcolhimentoAnamneseService {
             .await
     }
 
+    pub async fn find_anamneses_by_evento(
+        &self,
+        evento_id: Uuid,
+        patient_ids: &[Uuid],
+    ) -> Result<Vec<AnamneseEventoResumoDto>, AcolhimentoException> {
+        let links = self
+            .nucleo_patient_port
+            .find_anamneses_by_evento(evento_id, patient_ids)
+            .await?;
+        Ok(links
+            .into_iter()
+            .map(|link| AnamneseEventoResumoDto {
+                id: link.id,
+                patient_id: link.patient_id,
+                nucleo_id: link.nucleo_id,
+            })
+            .collect())
+    }
+
     pub async fn upsert(
         &self,
         dto: AcolhimentoAnamneseCreateUpdateDto,
