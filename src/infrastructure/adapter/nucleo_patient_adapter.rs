@@ -5,8 +5,8 @@ use uuid::Uuid;
 use crate::domain::exception::AcolhimentoException;
 use crate::domain::model::messaging::OutboxEvent;
 use crate::domain::model::{
-    Acolhimento, AnamneseOperation, NucleoPatient, NucleoPatientHistory, NucleoPatientHistoryPage,
-    NucleoPatientStaff, OperationIdentity,
+    Acolhimento, AnamneseEventoResumo, AnamneseOperation, AnamnesePeriod, NucleoPatient,
+    NucleoPatientHistory, NucleoPatientHistoryPage, NucleoPatientStaff, OperationIdentity,
 };
 use crate::domain::port::NucleoPatientPort;
 use crate::infrastructure::persistence::entity::{
@@ -51,6 +51,7 @@ impl NucleoPatientPort for NucleoPatientAdapter {
                     e.created_at,
                     e.updated_at,
                 )
+                .with_evento_atendimento(e.evento_atendimento_id)
             })
             .collect())
     }
@@ -66,6 +67,7 @@ impl NucleoPatientPort for NucleoPatientAdapter {
                 e.created_at,
                 e.updated_at,
             )
+            .with_evento_atendimento(e.evento_atendimento_id)
         }))
     }
 
@@ -81,14 +83,7 @@ impl NucleoPatientPort for NucleoPatientAdapter {
         let mapped_entries = entries
             .into_iter()
             .map(|(n, staff_vec)| {
-                let n_entity = NucleoPatientEntity {
-                    id: n.id(),
-                    patient_id: n.patient_id(),
-                    nucleo_id: n.nucleo_id(),
-                    anamnese: n.anamnese().cloned(),
-                    created_at: n.created_at(),
-                    updated_at: n.updated_at(),
-                };
+                let n_entity = to_nucleo_entity(&n);
                 let staff_entities = staff_vec
                     .into_iter()
                     .map(|s| NucleoPatientStaffEntity {
@@ -124,7 +119,8 @@ impl NucleoPatientPort for NucleoPatientAdapter {
                     n_e.anamnese,
                     n_e.created_at,
                     n_e.updated_at,
-                );
+                )
+                .with_evento_atendimento(n_e.evento_atendimento_id);
                 let staff = s_vec
                     .into_iter()
                     .map(|s| {
@@ -243,6 +239,7 @@ fn to_nucleo_entity(nucleo: &NucleoPatient) -> NucleoPatientEntity {
         patient_id: nucleo.patient_id(),
         nucleo_id: nucleo.nucleo_id(),
         anamnese: nucleo.anamnese().cloned(),
+        evento_atendimento_id: nucleo.evento_atendimento_id(),
         created_at: nucleo.created_at(),
         updated_at: nucleo.updated_at(),
     }
