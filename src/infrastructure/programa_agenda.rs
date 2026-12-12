@@ -101,6 +101,48 @@ impl ProgramaAgendaClient {
         Ok(Some(Self { origin, client }))
     }
 
+    pub(crate) async fn evento(
+        &self,
+        id: Uuid,
+        bearer: &str,
+        correlation: Option<Uuid>,
+    ) -> Result<EventoAgenda, AgendaAccessError> {
+        let url = self
+            .origin
+            .join(&format!("/api/v1/programa/eventos/{id}"))
+            .map_err(|_| AgendaAccessError::Unavailable)?;
+        let mut request = self.client.get(url).bearer_auth(bearer);
+        if let Some(correlation) = correlation {
+            request = request.header("X-Correlation-ID", correlation.to_string());
+        }
+        let mut response = request
+            .send()
+            .await
+            .map_err(|_| AgendaAccessError::Unavailable)?;
+        match response.status().as_u16() {
+            401 | 403 | 404 => return Err(AgendaAccessError::Denied),
+            200 => {}
+            _ => return Err(AgendaAccessError::Unavailable),
+        };
+        let mut bytes = Vec::new();
+        while let Some(chunk) = response
+            .chunk()
+            .await
+            .map_err(|_| AgendaAccessError::Unavailable)?
+        {
+            if bytes.len().saturating_add(chunk.len()) > 1024 * 1024 {
+                return Err(AgendaAccessError::Unavailable);
+            }
+            bytes.extend_from_slice(&chunk);
+        }
+        let data = serde_json::from_slice::<ProgramaResponse>(&bytes)
+            .map_err(|_| AgendaAccessError::Unavailable)?
+            .data;
+        if data.id != id {
+            return Err(AgendaAccessError::Unavailable);
+        }
+        Ok(data)
+    }
 }
 
 impl EventoAgenda {
