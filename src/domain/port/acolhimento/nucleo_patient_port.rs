@@ -57,6 +57,12 @@ pub trait NucleoPatientPort: Send + Sync {
         operation_identity: &OperationIdentity,
     ) -> Result<(), AcolhimentoException>;
 
+    async fn find_anamneses_by_evento(
+        &self,
+        evento_id: Uuid,
+        patient_ids: &[Uuid],
+    ) -> Result<Vec<AnamneseEventoResumo>, AcolhimentoException>;
+
     async fn delete_by_patient_id(
         &self,
         patient_id: Uuid,
