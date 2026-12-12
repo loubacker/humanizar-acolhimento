@@ -248,6 +248,7 @@ impl NucleoPatientRepository {
                     UPDATE nucleo_patient
                     SET
                         anamnese = $2,
+                        evento_atendimento_id = CASE WHEN $2::jsonb IS NULL THEN NULL ELSE evento_atendimento_id END,
                         updated_at = $3
                     WHERE id = $1 AND patient_id = $4 AND desvinculado_at IS NULL
                     "#,
