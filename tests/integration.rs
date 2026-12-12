@@ -588,6 +588,22 @@ async fn postgres_http_keeps_patient_data_atomic_and_authorized() {
     let (router, admin, ordinary, other_admin, actor, task, references, observed_tokens) =
         router(database.clone()).await;
     let correlation = Uuid::new_v4();
+    let agenda_route = format!(
+        "/api/v1/acolhimento/anamnese/por-atendimento/{}",
+        Uuid::new_v4()
+    );
+    let denied = router
+        .clone()
+        .oneshot(request(
+            "GET",
+            &agenda_route,
+            Some(&ordinary),
+            correlation,
+            Value::Null,
+        ))
+        .await
+        .unwrap();
+    assert_eq!(denied.status(), StatusCode::FORBIDDEN);
     let duplicate_nucleus = json!({"patientId":Uuid::new_v4(), "nucleoPatient":[
         {"nucleoId":nucleus,"nucleoPatientStaff":[{"staffUserId":staff,"role":"COORDENADOR"}]},
         {"nucleoId":nucleus,"nucleoPatientStaff":[{"staffUserId":staff,"role":"COORDENADOR"}]}
