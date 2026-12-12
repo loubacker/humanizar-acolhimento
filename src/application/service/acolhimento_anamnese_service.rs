@@ -3,13 +3,13 @@ use uuid::Uuid;
 
 use crate::application::http::dto::{
     AcolhimentoAnamneseCreateUpdateDto, AcolhimentoAnamneseRetrieveDto, AnamneseDetailDto,
-    AnamneseItemDto, AnamneseRetrieveDto,
+    AnamneseEventoResumoDto, AnamneseItemDto, AnamneseRetrieveDto,
 };
 use crate::application::http::mapper::AcolhimentoAnamneseMapper;
 use crate::application::validator::required_uuid;
 use crate::domain::exception::AcolhimentoException;
 use crate::domain::model::enums::ReasonCode;
-use crate::domain::model::{Acolhimento, AnamneseOperation, OperationIdentity};
+use crate::domain::model::{Acolhimento, AnamneseOperation, AnamnesePeriod, OperationIdentity};
 use crate::domain::port::{AcolhimentoPort, NucleoPatientPort};
 
 pub struct AcolhimentoAnamneseService {
@@ -93,14 +93,13 @@ impl AcolhimentoAnamneseService {
 
     pub async fn change_nucleo_anamnese(
         &self,
-        patient_id: Uuid,
-        nucleo_id: Uuid,
-        nucleo_patient_id: Uuid,
+        period: AnamnesePeriod,
         operation: AnamneseOperation,
         detail: Option<AnamneseDetailDto>,
+        evento_atendimento_id: Option<Option<Uuid>>,
         operation_identity: &OperationIdentity,
     ) -> Result<(), AcolhimentoException> {
-        if nucleo_patient_id.is_nil() {
+        if period.nucleo_patient_id.is_nil() {
             return Err(AcolhimentoException::new(
                 ReasonCode::RequestParameterInvalid,
             ));
@@ -113,11 +112,10 @@ impl AcolhimentoAnamneseService {
             })?;
         self.nucleo_patient_port
             .change_nucleo_anamnese(
-                patient_id,
-                nucleo_id,
-                nucleo_patient_id,
+                period,
                 operation,
                 anamnese,
+                evento_atendimento_id,
                 operation_identity,
             )
             .await
