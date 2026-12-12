@@ -66,16 +66,28 @@ pub async fn create_for_nucleo(
     ApiPath((patient_id, nucleo_id)): ApiPath<(Uuid, Uuid)>,
     Extension(context): Extension<RequestContext>,
     Extension(operation): Extension<OperationIdentity>,
+    Extension(access): Extension<DelegatedAccess>,
     ApiJson(request): ApiJson<AnamneseRequestDto>,
 ) -> Result<(StatusCode, SuccessResponseDto<()>), HttpError> {
+    validate_evento_link(
+        &state,
+        &access,
+        &context,
+        patient_id,
+        request.payload.evento_atendimento_id.flatten(),
+    )
+    .await?;
     state
         .acolhimento_anamnese_service
         .change_nucleo_anamnese(
-            patient_id,
-            nucleo_id,
-            request.payload.nucleo_patient_id,
+            AnamnesePeriod {
+                patient_id,
+                nucleo_id,
+                nucleo_patient_id: request.payload.nucleo_patient_id,
+            },
             AnamneseOperation::Create,
             Some(request.payload.detail),
+            request.payload.evento_atendimento_id,
             &operation,
         )
         .await
@@ -96,16 +108,28 @@ pub async fn update_for_nucleo(
     ApiPath((patient_id, nucleo_id)): ApiPath<(Uuid, Uuid)>,
     Extension(context): Extension<RequestContext>,
     Extension(operation): Extension<OperationIdentity>,
+    Extension(access): Extension<DelegatedAccess>,
     ApiJson(request): ApiJson<AnamneseRequestDto>,
 ) -> Result<SuccessResponseDto<()>, HttpError> {
+    validate_evento_link(
+        &state,
+        &access,
+        &context,
+        patient_id,
+        request.payload.evento_atendimento_id.flatten(),
+    )
+    .await?;
     state
         .acolhimento_anamnese_service
         .change_nucleo_anamnese(
-            patient_id,
-            nucleo_id,
-            request.payload.nucleo_patient_id,
+            AnamnesePeriod {
+                patient_id,
+                nucleo_id,
+                nucleo_patient_id: request.payload.nucleo_patient_id,
+            },
             AnamneseOperation::Update,
             Some(request.payload.detail),
+            request.payload.evento_atendimento_id,
             &operation,
         )
         .await
