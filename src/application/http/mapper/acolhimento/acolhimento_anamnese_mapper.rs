@@ -14,6 +14,7 @@ impl AcolhimentoAnamneseMapper {
                 nucleo_patient_id: n.id(),
                 nucleo_id: n.nucleo_id(),
                 anamnese: n.anamnese().cloned(),
+                evento_atendimento_id: n.evento_atendimento_id(),
             })
             .collect();
 
