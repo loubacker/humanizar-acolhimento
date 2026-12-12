@@ -183,9 +183,9 @@ pub mod application {
 
                 pub use acolhimento_anamnese_dto::{
                     AcolhimentoAnamneseCreateUpdateDto, AcolhimentoAnamneseRetrieveDto,
-                    AnamneseDeleteRequestDto, AnamneseDetailDto, AnamneseItemDto,
-                    AnamnesePeriodIdentityDto, AnamnesePeriodPayloadDto, AnamneseRequestDto,
-                    AnamneseRetrieveDto, AnamneseSectionDto,
+                    AnamneseDeleteRequestDto, AnamneseDetailDto, AnamneseEventoResumoDto,
+                    AnamneseItemDto, AnamnesePeriodIdentityDto, AnamnesePeriodPayloadDto,
+                    AnamneseRequestDto, AnamneseRetrieveDto, AnamneseSectionDto,
                 };
                 pub use acolhimento_avaliacao_dto::{
                     AcolhimentoAvaliacaoRegisterDto, AcolhimentoAvaliacaoRetrieveDto,
@@ -211,13 +211,13 @@ pub mod application {
                 AcolhimentoAnamneseCreateUpdateDto, AcolhimentoAnamneseRetrieveDto,
                 AcolhimentoAvaliacaoRegisterDto, AcolhimentoAvaliacaoRetrieveDto,
                 AcolhimentoCreateDto, AcolhimentoPatientStatusDto, AcolhimentoRetrieveDto,
-                AcolhimentoUpdateDto, AnamneseDeleteRequestDto, AnamneseDetailDto, AnamneseItemDto,
-                AnamnesePeriodIdentityDto, AnamnesePeriodPayloadDto, AnamneseRequestDto,
-                AnamneseRetrieveDto, AnamneseSectionDto, AvaliacaoDisponivelDto,
-                AvaliacaoPacienteErrorEnvelopeDto, AvaliacaoPacienteReferenceDto,
-                AvaliacaoPacienteReferenceEnvelopeDto, AvaliacaoPacienteReferencePageDto,
-                NucleoPatientDto, NucleoPatientHistoryDetailDto, NucleoPatientHistoryDto,
-                NucleoPatientHistoryPageDto, NucleoPatientHistoryStaffDto,
+                AcolhimentoUpdateDto, AnamneseDeleteRequestDto, AnamneseDetailDto,
+                AnamneseEventoResumoDto, AnamneseItemDto, AnamnesePeriodIdentityDto,
+                AnamnesePeriodPayloadDto, AnamneseRequestDto, AnamneseRetrieveDto,
+                AnamneseSectionDto, AvaliacaoDisponivelDto, AvaliacaoPacienteErrorEnvelopeDto,
+                AvaliacaoPacienteReferenceDto, AvaliacaoPacienteReferenceEnvelopeDto,
+                AvaliacaoPacienteReferencePageDto, NucleoPatientDto, NucleoPatientHistoryDetailDto,
+                NucleoPatientHistoryDto, NucleoPatientHistoryPageDto, NucleoPatientHistoryStaffDto,
                 NucleoPatientRetrieveDto, NucleoStaffDto,
             };
         }

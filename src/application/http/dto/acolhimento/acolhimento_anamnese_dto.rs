@@ -84,6 +84,14 @@ pub struct AnamneseItemDto {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct AnamneseEventoResumoDto {
+    pub id: Uuid,
+    pub patient_id: Uuid,
+    pub nucleo_id: Uuid,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AcolhimentoAnamneseRetrieveDto {
     pub id: Uuid,
     pub patient_id: Uuid,
