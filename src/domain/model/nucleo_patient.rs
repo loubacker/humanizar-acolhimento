@@ -8,6 +8,7 @@ pub struct NucleoPatient {
     patient_id: Uuid,
     nucleo_id: Uuid,
     anamnese: Option<Value>,
+    evento_atendimento_id: Option<Uuid>,
     created_at: Option<NaiveDateTime>,
     updated_at: Option<NaiveDateTime>,
 }
@@ -38,6 +39,7 @@ impl NucleoPatient {
             patient_id,
             nucleo_id,
             anamnese,
+            evento_atendimento_id: None,
             created_at,
             updated_at,
         }
@@ -52,6 +54,15 @@ impl NucleoPatient {
             self.created_at,
             Some(chrono::Local::now().naive_local()),
         )
+    }
+
+    pub fn with_evento_atendimento(mut self, evento_atendimento_id: Option<Uuid>) -> Self {
+        self.evento_atendimento_id = evento_atendimento_id;
+        self
+    }
+
+    pub const fn evento_atendimento_id(&self) -> Option<Uuid> {
+        self.evento_atendimento_id
     }
 
     pub const fn id(&self) -> Uuid {
