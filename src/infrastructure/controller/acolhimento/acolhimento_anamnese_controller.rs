@@ -16,6 +16,32 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use uuid::Uuid;
 
+pub async fn find_by_atendimento(
+    State(state): State<ApplicationState>,
+    ApiPath(evento_id): ApiPath<Uuid>,
+    Extension(context): Extension<RequestContext>,
+    Extension(user): Extension<AuthenticatedUser>,
+    Extension(access): Extension<DelegatedAccess>,
+) -> Result<SuccessResponseDto<Vec<AnamneseEventoResumoDto>>, HttpError> {
+    if !user.has_role("ADMINISTRADOR") && !user.has_role("COORDENADOR_ADMIN") {
+        return Err(HttpError::new(
+            AcolhimentoException::new(ReasonCode::AuthorizationDenied),
+            context,
+        ));
+    }
+    let evento = resolve_evento(&state, &access, &context, evento_id).await?;
+    let data = state
+        .acolhimento_anamnese_service
+        .find_anamneses_by_evento(evento_id, &evento.patient_ids())
+        .await
+        .map_err(|error| HttpError::new(error, context.clone()))?;
+    Ok(SuccessResponseDto::new(
+        "ANAMNESES_BY_ATENDIMENTO_RETRIEVED",
+        context.correlation_id.to_string(),
+        "Resumos de anamnese vinculados ao atendimento",
+        data,
+    ))
+}
 
 pub async fn find_by_patient_and_nucleo(
     State(state): State<ApplicationState>,
