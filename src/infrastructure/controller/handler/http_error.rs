@@ -117,9 +117,9 @@ pub const fn status_for(reason: ReasonCode) -> StatusCode {
             StatusCode::INTERNAL_SERVER_ERROR
         }
         ReasonCode::IntegrationFailure => StatusCode::BAD_GATEWAY,
-        ReasonCode::PersistenceFailure | ReasonCode::MessagingUnavailable => {
-            StatusCode::SERVICE_UNAVAILABLE
-        }
+        ReasonCode::PersistenceFailure
+        | ReasonCode::MessagingUnavailable
+        | ReasonCode::IntegrationUnavailable => StatusCode::SERVICE_UNAVAILABLE,
         ReasonCode::MethodNotAllowed => StatusCode::METHOD_NOT_ALLOWED,
         ReasonCode::PayloadTooLarge => StatusCode::PAYLOAD_TOO_LARGE,
         ReasonCode::RequestTimeout => StatusCode::GATEWAY_TIMEOUT,
