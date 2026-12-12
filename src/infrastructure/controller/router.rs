@@ -56,6 +56,10 @@ pub fn create_router_with_limits(
                 get(acolhimento_anamnese_controller::find_by_patient_id),
             )
             .route(
+                "/api/v1/acolhimento/anamnese/por-atendimento/{eventoId}",
+                get(acolhimento_anamnese_controller::find_by_atendimento),
+            )
+            .route(
                 "/api/v1/acolhimento/anamnese/{patientId}/{nucleoId}",
                 get(acolhimento_anamnese_controller::find_by_patient_and_nucleo),
             )
