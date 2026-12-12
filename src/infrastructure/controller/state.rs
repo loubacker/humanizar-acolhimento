@@ -15,6 +15,7 @@ use crate::infrastructure::persistence::repository::{
     AcolhimentoAvaliacaoRepository, AcolhimentoOperationRepository, AcolhimentoRepository,
     NucleoPatientHistoryRepository, NucleoPatientRepository, NucleoPatientStaffRepository,
 };
+use crate::infrastructure::programa_agenda::ProgramaAgendaClient;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
@@ -27,6 +28,7 @@ pub struct ApplicationState {
     pub(crate) operation_responses: Option<Arc<AcolhimentoOperationRepository>>,
     pub(crate) messaging_ready: Arc<AtomicBool>,
     pub(crate) database: Option<DatabaseConfig>,
+    pub(crate) programa: Option<ProgramaAgendaClient>,
 }
 
 impl ApplicationState {
@@ -44,6 +46,7 @@ impl ApplicationState {
             operation_responses: None,
             messaging_ready: Arc::new(AtomicBool::new(true)),
             database: None,
+            programa: None,
         }
     }
 
@@ -99,6 +102,7 @@ impl ApplicationState {
         state.messaging_ready = readiness;
         state.database = Some(health_database);
         state.operation_responses = Some(Arc::new(operation_repository));
+        state.programa = ProgramaAgendaClient::from_env()?;
         Ok(state)
     }
 }

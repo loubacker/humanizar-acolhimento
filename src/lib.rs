@@ -267,6 +267,7 @@ pub mod application {
 
 // ===== Infrastructure =====
 pub mod infrastructure {
+    pub(crate) mod programa_agenda;
     pub mod cache {
         pub mod cadastral_cache;
     }
