@@ -213,24 +213,23 @@ impl NucleoPatientPort for NucleoPatientAdapter {
 
     async fn change_nucleo_anamnese(
         &self,
-        patient_id: Uuid,
-        nucleo_id: Uuid,
-        nucleo_patient_id: Uuid,
+        period: AnamnesePeriod,
         operation: AnamneseOperation,
         anamnese: Option<Value>,
+        evento_atendimento_id: Option<Option<Uuid>>,
         operation_identity: &OperationIdentity,
     ) -> Result<(), AcolhimentoException> {
         self.repository
             .change_nucleo_anamnese(
-                patient_id,
-                nucleo_id,
-                nucleo_patient_id,
+                period,
                 operation,
                 anamnese,
+                evento_atendimento_id,
                 operation_identity,
             )
             .await
     }
+
 }
 
 fn to_nucleo_entity(nucleo: &NucleoPatient) -> NucleoPatientEntity {
