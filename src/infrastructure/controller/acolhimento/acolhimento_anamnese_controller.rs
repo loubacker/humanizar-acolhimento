@@ -1,16 +1,21 @@
 use crate::application::http::dto::{
     AcolhimentoAnamneseCreateUpdateDto, AcolhimentoAnamneseRetrieveDto, AnamneseDeleteRequestDto,
-    AnamneseRequestDto, AnamneseRetrieveDto,
+    AnamneseEventoResumoDto, AnamneseRequestDto, AnamneseRetrieveDto,
 };
-use crate::domain::model::{AnamneseOperation, OperationIdentity};
+use crate::domain::exception::AcolhimentoException;
+use crate::domain::model::enums::ReasonCode;
+use crate::domain::model::{AnamneseOperation, AnamnesePeriod, DelegatedAccess, OperationIdentity};
 use crate::infrastructure::controller::dto::SuccessResponseDto;
 use crate::infrastructure::controller::extractor::{ApiJson, ApiPath};
 use crate::infrastructure::controller::handler::HttpError;
 use crate::infrastructure::controller::{ApplicationState, RequestContext};
+use crate::infrastructure::programa_agenda::{AgendaAccessError, EventoAgenda};
+use crate::infrastructure::security::AuthenticatedUser;
 use axum::Extension;
 use axum::extract::State;
 use axum::http::StatusCode;
 use uuid::Uuid;
+
 
 pub async fn find_by_patient_and_nucleo(
     State(state): State<ApplicationState>,
@@ -112,6 +117,42 @@ pub async fn delete_for_nucleo(
         "Anamnese removida com sucesso",
         (),
     ))
+}
+
+async fn resolve_evento(
+    state: &ApplicationState,
+    access: &DelegatedAccess,
+    context: &RequestContext,
+    evento_id: Uuid,
+) -> Result<EventoAgenda, HttpError> {
+    let as_http_error = |error| HttpError::new(AcolhimentoException::from(error), context.clone());
+    let programa = state
+        .programa
+        .as_ref()
+        .ok_or_else(|| as_http_error(AgendaAccessError::Unavailable))?;
+    programa
+        .evento(evento_id, access.token(), Some(context.correlation_id))
+        .await
+        .map_err(as_http_error)
+}
+
+async fn validate_evento_link(
+    state: &ApplicationState,
+    access: &DelegatedAccess,
+    context: &RequestContext,
+    patient_id: Uuid,
+    evento_id: Option<Uuid>,
+) -> Result<(), HttpError> {
+    if let Some(evento_id) = evento_id {
+        let evento = resolve_evento(state, access, context, evento_id).await?;
+        if !evento.permits_link(patient_id) {
+            return Err(HttpError::new(
+                AcolhimentoException::new(ReasonCode::ValidationError),
+                context.clone(),
+            ));
+        }
+    }
+    Ok(())
 }
 
 pub async fn find_by_patient_id(
