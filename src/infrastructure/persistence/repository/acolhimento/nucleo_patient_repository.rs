@@ -338,16 +338,20 @@ impl NucleoPatientRepository {
 
     pub async fn change_nucleo_anamnese(
         &self,
-        patient_id: Uuid,
-        nucleo_id: Uuid,
-        nucleo_patient_id: Uuid,
+        period: AnamnesePeriod,
         operation: AnamneseOperation,
         anamnese: Option<Value>,
+        evento_atendimento_id: Option<Option<Uuid>>,
         operation_identity: &OperationIdentity,
     ) -> Result<(), AcolhimentoException> {
         if matches!(operation, AnamneseOperation::Delete) != anamnese.is_none() {
             return Err(AcolhimentoException::new(ReasonCode::ValidationError));
         }
+        let AnamnesePeriod {
+            patient_id,
+            nucleo_id,
+            nucleo_patient_id,
+        } = period;
         let mut client = self.database.acquire().await?;
         let transaction = client.transaction().await.map_err(database_error)?;
         AcolhimentoOperationRepository::lock(&transaction, operation_identity).await?;
@@ -375,10 +379,29 @@ impl NucleoPatientRepository {
             }
             _ => {}
         }
+        let deletion = matches!(operation, AnamneseOperation::Delete);
+        let change_evento_atendimento = deletion || evento_atendimento_id.is_some();
+        let evento_atendimento_id = if deletion {
+            None
+        } else {
+            evento_atendimento_id.flatten()
+        };
         transaction
             .execute(
-                "UPDATE nucleo_patient SET anamnese = $3, updated_at = CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo' WHERE patient_id = $1 AND nucleo_id = $2 AND desvinculado_at IS NULL",
-                &[&patient_id, &nucleo_id, &anamnese],
+                r#"
+                UPDATE nucleo_patient
+                SET anamnese = $3,
+                    evento_atendimento_id = CASE WHEN $4 THEN $5 ELSE evento_atendimento_id END,
+                    updated_at = CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo'
+                WHERE patient_id = $1 AND nucleo_id = $2 AND desvinculado_at IS NULL
+                "#,
+                &[
+                    &patient_id,
+                    &nucleo_id,
+                    &anamnese,
+                    &change_evento_atendimento,
+                    &evento_atendimento_id,
+                ],
             )
             .await
             .map_err(database_error)?;
