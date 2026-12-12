@@ -63,6 +63,7 @@ impl AcolhimentoAnamneseService {
             nucleo_patient_id: nucleo.id(),
             nucleo_id: nucleo.nucleo_id(),
             anamnese: nucleo.anamnese().cloned(),
+            evento_atendimento_id: nucleo.evento_atendimento_id(),
         })
     }
 
@@ -87,6 +88,7 @@ impl AcolhimentoAnamneseService {
         })?;
         Ok(AnamneseRetrieveDto {
             nucleo_patient_id: nucleo.id(),
+            evento_atendimento_id: nucleo.evento_atendimento_id(),
             detail,
         })
     }
