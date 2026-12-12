@@ -152,10 +152,13 @@ pub async fn delete_for_nucleo(
     state
         .acolhimento_anamnese_service
         .change_nucleo_anamnese(
-            patient_id,
-            nucleo_id,
-            request.payload.nucleo_patient_id,
+            AnamnesePeriod {
+                patient_id,
+                nucleo_id,
+                nucleo_patient_id: request.payload.nucleo_patient_id,
+            },
             AnamneseOperation::Delete,
+            None,
             None,
             &operation,
         )
