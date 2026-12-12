@@ -20,8 +20,17 @@ pub struct AnamneseRequestDto {
 #[serde(rename_all = "camelCase")]
 pub struct AnamnesePeriodPayloadDto {
     pub nucleo_patient_id: Uuid,
+    #[serde(default, deserialize_with = "deserialize_evento_atendimento")]
+    pub evento_atendimento_id: Option<Option<Uuid>>,
     #[serde(flatten)]
     pub detail: AnamneseDetailDto,
+}
+
+fn deserialize_evento_atendimento<'de, D>(deserializer: D) -> Result<Option<Option<Uuid>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Option::<Uuid>::deserialize(deserializer).map(Some)
 }
 
 #[derive(Debug, Clone, Deserialize)]
