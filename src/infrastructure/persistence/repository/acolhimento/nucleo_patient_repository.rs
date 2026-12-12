@@ -409,6 +409,41 @@ impl NucleoPatientRepository {
         transaction.commit().await.map_err(database_error)
     }
 
+    pub async fn find_anamneses_by_evento(
+        &self,
+        evento_id: Uuid,
+        patient_ids: &[Uuid],
+    ) -> Result<Vec<AnamneseEventoResumo>, AcolhimentoException> {
+        if patient_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let client = self.database.acquire().await?;
+        let rows = client
+            .query(
+                r#"
+            SELECT id, patient_id, nucleo_id
+            FROM nucleo_patient
+            WHERE evento_atendimento_id = $1
+                AND patient_id = ANY($2)
+                AND anamnese IS NOT NULL
+            ORDER BY patient_id, id
+            "#,
+                &[&evento_id, &patient_ids],
+            )
+            .await
+            .map_err(database_error)?;
+        rows.iter()
+            .map(|row| {
+                Ok(AnamneseEventoResumo {
+                    id: row.try_get("id")?,
+                    patient_id: row.try_get("patient_id")?,
+                    nucleo_id: row.try_get("nucleo_id")?,
+                })
+            })
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(database_error)
+    }
+
     pub(crate) async fn lock_patient(
         transaction: &tokio_postgres::Transaction<'_>,
         patient_id: Uuid,
