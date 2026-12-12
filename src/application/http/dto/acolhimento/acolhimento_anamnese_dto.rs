@@ -48,6 +48,8 @@ pub struct AnamnesePeriodIdentityDto {
 #[serde(rename_all = "camelCase")]
 pub struct AnamneseRetrieveDto {
     pub nucleo_patient_id: Uuid,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub evento_atendimento_id: Option<Uuid>,
     #[serde(flatten)]
     pub detail: AnamneseDetailDto,
 }
@@ -75,6 +77,8 @@ pub struct AcolhimentoAnamneseCreateUpdateDto {
 pub struct AnamneseItemDto {
     pub nucleo_patient_id: Uuid,
     pub nucleo_id: Uuid,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub evento_atendimento_id: Option<Uuid>,
     pub anamnese: Option<Value>,
 }
 
