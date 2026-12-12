@@ -46,6 +46,7 @@ impl NucleoPatient {
     }
 
     pub fn with_anamnese(&self, anamnese: Option<Value>) -> Self {
+        let evento_atendimento_id = anamnese.as_ref().and(self.evento_atendimento_id);
         Self::restore(
             self.id,
             self.patient_id,
@@ -54,6 +55,7 @@ impl NucleoPatient {
             self.created_at,
             Some(chrono::Local::now().naive_local()),
         )
+        .with_evento_atendimento(evento_atendimento_id)
     }
 
     pub fn with_evento_atendimento(mut self, evento_atendimento_id: Option<Uuid>) -> Self {
