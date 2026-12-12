@@ -22,7 +22,7 @@ pub mod domain {
         pub use anamnese_operation::AnamneseOperation;
         pub use avaliacao_paciente_reference::AvaliacaoPacienteReference;
         pub use delegated_access::DelegatedAccess;
-        pub use nucleo_patient::NucleoPatient;
+        pub use nucleo_patient::{AnamneseEventoResumo, AnamnesePeriod, NucleoPatient};
         pub use nucleo_patient_history::{NucleoPatientHistory, NucleoPatientHistoryPage};
         pub use nucleo_patient_staff::NucleoPatientStaff;
 

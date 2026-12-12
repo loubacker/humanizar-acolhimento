@@ -78,3 +78,15 @@ impl NucleoPatient {
         self.updated_at
     }
 }
+
+pub struct AnamnesePeriod {
+    pub patient_id: Uuid,
+    pub nucleo_id: Uuid,
+    pub nucleo_patient_id: Uuid,
+}
+
+pub struct AnamneseEventoResumo {
+    pub id: Uuid,
+    pub patient_id: Uuid,
+    pub nucleo_id: Uuid,
+}
