@@ -6,7 +6,9 @@ use super::AcolhimentoOperationRepository;
 use crate::domain::exception::AcolhimentoException;
 use crate::domain::model::enums::ReasonCode;
 use crate::domain::model::messaging::OutboxEvent;
-use crate::domain::model::{AnamneseOperation, OperationIdentity};
+use crate::domain::model::{
+    AnamneseEventoResumo, AnamneseOperation, AnamnesePeriod, OperationIdentity,
+};
 use crate::infrastructure::config::DatabaseConfig;
 use crate::infrastructure::handler::database_error;
 use crate::infrastructure::persistence::entity::{
@@ -36,6 +38,7 @@ impl NucleoPatientRepository {
                     patient_id,
                     nucleo_id,
                     anamnese,
+                    evento_atendimento_id,
                     created_at,
                     updated_at
                 FROM nucleo_patient
@@ -65,6 +68,7 @@ impl NucleoPatientRepository {
                     patient_id,
                     nucleo_id,
                     anamnese,
+                    evento_atendimento_id,
                     created_at,
                     updated_at
                 FROM nucleo_patient
@@ -141,7 +145,7 @@ impl NucleoPatientRepository {
                         WHERE id = $1
                             AND patient_id = $2
                             AND desvinculado_at IS NULL
-                        RETURNING id, patient_id, nucleo_id, anamnese, created_at, updated_at
+                        RETURNING id, patient_id, nucleo_id, anamnese, created_at, updated_at, evento_atendimento_id
                 "#,
                         &[&nucleo.id, &patient_id],
                     )
@@ -154,7 +158,7 @@ impl NucleoPatientRepository {
                             id, patient_id, nucleo_id, anamnese, created_at, updated_at
                         )
                         VALUES ($1, $2, $3, $4, $5, $6)
-                        RETURNING id, patient_id, nucleo_id, anamnese, created_at, updated_at
+                        RETURNING id, patient_id, nucleo_id, anamnese, created_at, updated_at, evento_atendimento_id
                 "#,
                         &[
                             &nucleo.id,
@@ -402,7 +406,7 @@ impl NucleoPatientRepository {
         mut expected_staff: Vec<NucleoPatientStaffEntity>,
     ) -> Result<(), AcolhimentoException> {
         let rows = transaction.query(
-            "SELECT id, patient_id, nucleo_id, anamnese, created_at, updated_at FROM nucleo_patient WHERE patient_id = $1 AND desvinculado_at IS NULL ORDER BY id FOR UPDATE",
+            "SELECT id, patient_id, nucleo_id, anamnese, created_at, updated_at, evento_atendimento_id FROM nucleo_patient WHERE patient_id = $1 AND desvinculado_at IS NULL ORDER BY id FOR UPDATE",
             &[&patient_id],
         ).await.map_err(database_error)?;
         let current_nucleos = rows
