@@ -5,8 +5,8 @@ use uuid::Uuid;
 use crate::domain::exception::AcolhimentoException;
 use crate::domain::model::messaging::OutboxEvent;
 use crate::domain::model::{
-    Acolhimento, AnamneseOperation, NucleoPatient, NucleoPatientHistory, NucleoPatientHistoryPage,
-    NucleoPatientStaff, OperationIdentity,
+    Acolhimento, AnamneseEventoResumo, AnamneseOperation, AnamnesePeriod, NucleoPatient,
+    NucleoPatientHistory, NucleoPatientHistoryPage, NucleoPatientStaff, OperationIdentity,
 };
 
 #[async_trait]
@@ -50,11 +50,10 @@ pub trait NucleoPatientPort: Send + Sync {
 
     async fn change_nucleo_anamnese(
         &self,
-        patient_id: Uuid,
-        nucleo_id: Uuid,
-        nucleo_patient_id: Uuid,
+        period: AnamnesePeriod,
         operation: AnamneseOperation,
         anamnese: Option<Value>,
+        evento_atendimento_id: Option<Option<Uuid>>,
         operation_identity: &OperationIdentity,
     ) -> Result<(), AcolhimentoException>;
 
