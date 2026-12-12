@@ -7,6 +7,21 @@ use uuid::Uuid;
 use crate::domain::exception::{AcolhimentoException, TechnicalError};
 use crate::domain::model::enums::ReasonCode;
 
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum AgendaAccessError {
+    Denied,
+    Unavailable,
+}
+
+impl From<AgendaAccessError> for AcolhimentoException {
+    fn from(error: AgendaAccessError) -> Self {
+        Self::new(match error {
+            AgendaAccessError::Denied => ReasonCode::AuthorizationDenied,
+            AgendaAccessError::Unavailable => ReasonCode::IntegrationUnavailable,
+        })
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct EventoAgenda {
