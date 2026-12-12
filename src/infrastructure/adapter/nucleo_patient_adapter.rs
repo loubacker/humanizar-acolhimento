@@ -230,6 +230,15 @@ impl NucleoPatientPort for NucleoPatientAdapter {
             .await
     }
 
+    async fn find_anamneses_by_evento(
+        &self,
+        evento_id: Uuid,
+        patient_ids: &[Uuid],
+    ) -> Result<Vec<AnamneseEventoResumo>, AcolhimentoException> {
+        self.repository
+            .find_anamneses_by_evento(evento_id, patient_ids)
+            .await
+    }
 }
 
 fn to_nucleo_entity(nucleo: &NucleoPatient) -> NucleoPatientEntity {
