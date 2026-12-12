@@ -8,6 +8,7 @@ pub(crate) struct NucleoPatientEntity {
     pub patient_id: Uuid,
     pub nucleo_id: Uuid,
     pub anamnese: Option<Value>,
+    pub evento_atendimento_id: Option<Uuid>,
     pub created_at: Option<NaiveDateTime>,
     pub updated_at: Option<NaiveDateTime>,
 }
@@ -19,6 +20,7 @@ impl NucleoPatientEntity {
             patient_id: row.try_get("patient_id")?,
             nucleo_id: row.try_get("nucleo_id")?,
             anamnese: row.try_get("anamnese")?,
+            evento_atendimento_id: row.try_get("evento_atendimento_id")?,
             created_at: row.try_get("created_at")?,
             updated_at: row.try_get("updated_at")?,
         })
