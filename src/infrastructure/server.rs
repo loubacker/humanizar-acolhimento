@@ -59,7 +59,7 @@ async fn validate_schema(database: &DatabaseConfig) -> Result<(), TechnicalError
         .await
         .map_err(|error| TechnicalError::with_source("Falha ao validar schema", error))?;
     for query in [
-        "SELECT id, patient_id, nucleo_id, anamnese, created_at, updated_at, desvinculado_at, desvinculado_por, desvinculo_operation_id FROM nucleo_patient LIMIT 0",
+        "SELECT id, patient_id, nucleo_id, anamnese, created_at, updated_at, desvinculado_at, desvinculado_por, desvinculo_operation_id, evento_atendimento_id FROM nucleo_patient LIMIT 0",
         "SELECT id, nucleo_patient_id, staff_user_id, role FROM nucleo_patient_staff LIMIT 0",
         "SELECT id, patient_id, data_anamnese, hora_anamnese, observacoes, created_at, updated_at FROM acolhimento LIMIT 0",
         "SELECT id, patient_id, avaliacao_paciente_id, titulo_avaliacao, modalidade, status, created_at FROM acolhimento_avaliacao LIMIT 0",
