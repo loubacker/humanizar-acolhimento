@@ -230,6 +230,7 @@ As consultas administrativas de histórico reutilizam por até sete dias as pág
 - RabbitMQ com permissões no vhost configurado;
 - Keycloak com realm ativo e emissão de tokens.
 - `AVALIACAO_PACIENTE_URL` com o endereço interno do serviço de Avaliação Paciente; o token autenticado é encaminhado à consulta, sem criar permissões adicionais no Keycloak.
+- `PROGRAMA_URL` com a origem HTTP interna do Programa, por exemplo `http://programa.exemplo.test:9000`. Com a variável ausente, a leitura de resumos por atendimento e as gravações de anamnese que informam um vínculo retornam HTTP 503. As operações sem vínculo continuam disponíveis.
 
 ### Inicialização
 
